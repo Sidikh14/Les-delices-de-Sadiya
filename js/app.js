@@ -5,12 +5,22 @@ const N=D.length,step=360/N,TX='translate(-50%,-50%) ',mod=(a,n)=>((a%n)+n)%n;
 let MX=0,MY=0,SX=0,SY=0,ang=0,target=0,vel=0,drag=false,moved=0,lastX=0,cur=-1,vis=false,tilt=6,P=300,lastW=0;
 // Hero floaters
 const EM=['🐟','🥕','🍅','🧅','🍋','🌶️','🥜','🍗','🦐','🍚','🌿','🧄'],hero=$('hero');
+// Hero : assiette principale, photos en orbite, bulle de prix, vapeur, liens WhatsApp
+const stg=$('stage'),fls=[];
+document.querySelector('.bigp').style.backgroundImage=`url(${D[0][3]})`;
+D.slice(1).forEach(d=>{const f=document.createElement('div');f.className='fl';f.style.backgroundImage=`url(${d[3]})`;stg.appendChild(f);fls.push(f)});
+$('minp').textContent=fmt(Math.min(...D.map(d=>d[2])));
+for(let i=0;i<12;i++){const e=document.createElement(i%3?'i':'b');e.style.setProperty('--x',(8+Math.random()*84)+'%');e.style.setProperty('--dl',(-Math.random()*5)+'s');e.style.setProperty('--du',(3+Math.random()*2.5)+'s');$('hsteam').appendChild(e)}
+const waL=t=>'https://wa.me/'+PH+'?text='+encodeURIComponent(t);
+$('hwa').href=waL('Bonjour Les Délices de SADIYA, je souhaite passer une commande.');
+$('evt').href=waL('Bonjour Les Délices de SADIYA, je souhaite un devis traiteur pour un événement.\nDate :\nNombre de personnes :\nLieu :');
+
 
 function heroDraw(){const p=cl(scrollY/innerHeight,0,1),t=performance.now()/700,mob=innerWidth<700;
- $('hl').style.opacity=scrollY>innerHeight*.45?1:0;if(document.body.classList.contains('ready'))$('iw').querySelector('h1').classList.toggle('in',scrollY<innerHeight*.8);
+ $('hdr').classList.toggle('sc',scrollY>24);$('cue').style.opacity=cl(.6-p*2.4,0,.6);if(document.body.classList.contains('ready'))$('iw').querySelector('h1').classList.toggle('in',scrollY<innerHeight*.8);
  const iw=$('iw');iw.style.opacity=1-cl((p-.3)/.5,0,1);iw.style.transform=TX+`translateY(${-p*60}px) scale(${1+p*.25})`;
- hero.querySelectorAll('.fl').forEach((f,i)=>{const a=i/EM.length*6.283+t*.05,r=((mob?150:300)+Math.sin(i*7.3)*70+70)*(1+p*2.4);f.style.opacity=1-cl((p-.4)/.5,0,1);
-  f.style.transform=TX+`translate3d(${Math.cos(a)*r}px,${Math.sin(a)*r*.7+Math.sin(t+i)*8}px,${p*600}px) rotate(${p*200*(i%2?1:-1)}deg)`});
+  const SW=stg.offsetWidth;fls.forEach((f,i)=>{const a=i/fls.length*6.283+t*.05,k=(.75+.04*Math.sin(i*2.7))*(1+p*1.3);
+  f.style.transform=TX+`translate(${Math.cos(a)*SW*k}px,${Math.sin(a)*SW*k+Math.sin(t*1.4+i*1.7)*6}px) rotate(${p*160*(i%2?1:-1)}deg)`});
  const r=$('plats').getBoundingClientRect();tilt=lp(32,6,E(1-r.top/innerHeight))}
 // Wheel
 const wheel=$('wheel'),scn=$('scn'),pls=[];
@@ -59,7 +69,7 @@ document.querySelectorAll('.rv').forEach(e=>io.observe(e));document.querySelecto
 document.querySelectorAll('.fl3').forEach(b=>b.onclick=()=>b.closest('.mc').classList.toggle('flip'));
 $('ld').querySelector('img').src=$('hl').src;
 setTimeout(()=>{$('ld').classList.add('out');document.body.classList.add('ready');$('iw').querySelector('h1').classList.add('in')},1500);setTimeout(()=>$('ld').remove(),2600);
-const T='Thiéboudjenn ✦ Mafé ✦ Poulet yassa ✦ Soupe kandia ✦ Thiéb fruits de mer ✦ Riz au bœuf ✦ ';$('mqd').textContent=T.repeat(6);
+const T='Thiebou jeun ✦ Paella ✦ Mafé ✦ Yassa guinar ✦ Soupe kandia ✦ Thiebou yapp ✦ Fouti ✦ ';$('mqd').textContent=T.repeat(6);
 const st=$('steam');for(let i=0;i<14;i++){const e=document.createElement(i%3?'i':'b');e.style.setProperty('--x',(8+Math.random()*84)+'%');e.style.setProperty('--dl',(-Math.random()*5)+'s');e.style.setProperty('--du',(3+Math.random()*2.5)+'s');st.appendChild(e)}
 scn.addEventListener('pointermove',e=>{const r=scn.getBoundingClientRect();MX=((e.clientX-r.left)/r.width-.5)*2;MY=((e.clientY-r.top)/r.height-.5)*2});scn.addEventListener('pointerleave',()=>{MX=0;MY=0});
 addEventListener('deviceorientation',e=>{if(e.gamma!=null&&e.beta!=null){MX=cl(e.gamma/25,-1,1);MY=cl((e.beta-45)/25,-1,1)}});
@@ -69,4 +79,4 @@ if(false){document.body.classList.add('hc');const c1=$('cur'),c2=$('cur2');let x
  (function l(){rx+=(x-rx)*.18;ry+=(y-ry)*.18;c2.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(l)})()}
 const dr=$('drawer'),ov=$('ov');function openD(o){dr.classList.toggle('on',o);ov.classList.toggle('on',o);document.body.style.overflow=o?'hidden':''}
 $('cartpill').addEventListener('click',e=>{e.preventDefault();openD(true)});$('open2').addEventListener('click',e=>{e.preventDefault();openD(true)});$('cx').onclick=()=>openD(false);ov.onclick=()=>openD(false);addEventListener('keydown',e=>{if(e.key==='Escape')openD(false)});
-
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)(function hl(){requestAnimationFrame(hl);if(scrollY<innerHeight)heroDraw()})();

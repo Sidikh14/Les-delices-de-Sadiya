@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Les Délices de SADIYA — Site web
 
 Site vitrine 3D + commande par WhatsApp (prix en dollars canadiens).
@@ -17,7 +16,9 @@ Site vitrine 3D + commande par WhatsApp (prix en dollars canadiens).
 ## Mettre en ligne
 Glissez le dossier sur Netlify Drop, Vercel ou GitHub Pages (hébergement gratuit possible).
 Pensez à remplacer le numéro WhatsApp par celui du restaurant dans `js/menu.js`.
-=======
-# Les-delices-de-Sadiya
-Site et logiciel pour service traiteur
->>>>>>> 4098ca2e79aa3cef0819a5fea986e33dbfed6670
+
+## Première page (hero)
+- Assiette principale : première plat de la liste dans `js/menu.js` ; les autres photos tournent autour.
+- Le prix « Plats dès … » se calcule automatiquement avec le plat le moins cher.
+- Boutons WhatsApp et lien « Traiteur » : numéro `PH` dans `js/menu.js`.
+- Styles : fin de `css/style.css`, section « PREMIÈRE PAGE v2 ».
