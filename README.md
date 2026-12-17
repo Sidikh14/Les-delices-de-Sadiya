@@ -22,3 +22,8 @@ Pensez à remplacer le numéro WhatsApp par celui du restaurant dans `js/menu.js
 - Le prix « Plats dès … » se calcule automatiquement avec le plat le moins cher.
 - Boutons WhatsApp et lien « Traiteur » : numéro `PH` dans `js/menu.js`.
 - Styles : fin de `css/style.css`, section « PREMIÈRE PAGE v2 ».
+
+## Traiteur
+- Section `#traiteur` : demande de devis (événement, date, invités, lieu, service, plats, remarques).
+- Elle envoie un message déjà rédigé sur WhatsApp (numéro `PH` dans `js/menu.js`) avec une estimation indicative = invités × prix moyen des plats choisis.
+- Accès : bouton « Traiteur événementiel » de la première page, lien sous la commande et pied de page.

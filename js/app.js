@@ -13,7 +13,40 @@ $('minp').textContent=fmt(Math.min(...D.map(d=>d[2])));
 for(let i=0;i<12;i++){const e=document.createElement(i%3?'i':'b');e.style.setProperty('--x',(8+Math.random()*84)+'%');e.style.setProperty('--dl',(-Math.random()*5)+'s');e.style.setProperty('--du',(3+Math.random()*2.5)+'s');$('hsteam').appendChild(e)}
 const waL=t=>'https://wa.me/'+PH+'?text='+encodeURIComponent(t);
 $('hwa').href=waL('Bonjour Les Délices de SADIYA, je souhaite passer une commande.');
-$('evt').href=waL('Bonjour Les Délices de SADIYA, je souhaite un devis traiteur pour un événement.\nDate :\nNombre de personnes :\nLieu :');
+// ===== TRAITEUR : demande de devis intelligente envoyée sur WhatsApp =====
+(function(){
+ const st={ev:'',sv:'',pl:new Set(),any:false},td=new Date(),iso=new Date(td-td.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ $('tdate').min=iso;
+ const chip=(box,lab,fn)=>{const b=document.createElement('button');b.type='button';b.className='tc';b.textContent=lab;b.setAttribute('aria-pressed','false');b.onclick=()=>{fn(b);up()};box.appendChild(b);return b};
+ const pr=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)};
+ const single=(box,key,items)=>{const bs=items.map(v=>chip(box,v,b=>{st[key]=st[key]===v?'':v;bs.forEach((x,i)=>pr(x,items[i]===st[key]))}))};
+ single($('tev'),'ev',['Mariage','Baptême','Anniversaire','Entreprise','Cérémonie','Autre']);
+ single($('tsv'),'sv',['Retrait','Livraison','Service sur place']);
+ const pb=D.map((d,i)=>chip($('tpl'),d[0],b=>{st.any=false;st.pl.has(i)?st.pl.delete(i):st.pl.add(i);sync()}));
+ const ab=chip($('tpl'),'Je ne sais pas, conseillez-moi',b=>{st.any=!st.any;if(st.any)st.pl.clear();sync()});
+ function sync(){pb.forEach((b,i)=>pr(b,st.pl.has(i)));pr(ab,st.any)}
+ [25,50,100,200].forEach(n=>chip($('tpre'),n+' pers.',()=>{$('tguests').value=n}));
+ const gv=()=>Math.max(0,Math.floor(+$('tguests').value||0));
+ $('gm').onclick=()=>{$('tguests').value=Math.max(1,gv()-5);up()};
+ $('gp').onclick=()=>{$('tguests').value=Math.min(5000,(gv()||0)+5);up()};
+ ['tdate','tguests','tplace','tname','tnote'].forEach(id=>$(id).addEventListener('input',up));
+ function up(){
+  const g=gv(),nm=$('tname').value.trim(),pl=$('tplace').value.trim(),dt=$('tdate').value,note=$('tnote').value.trim();
+  document.querySelectorAll('#tpre .tc').forEach((b,i)=>pr(b,g===[25,50,100,200][i]));
+  const pool=st.pl.size?[...st.pl]:D.map((_,i)=>i),avg=pool.reduce((s,i)=>s+D[i][2],0)/pool.length;
+  const est=g?Math.round(g*avg/10)*10:0;$('est').hidden=!g;
+  if(g){$('estv').textContent='≈ '+est.toLocaleString('fr-CA')+' $';$('estd').textContent=`${g} invité${g>1?'s':''} × ~${fmt(avg)} (${st.pl.size?'prix moyen des plats choisis':'prix moyen du menu'}). Le devis final est confirmé par SADIYA.`}
+  const days=dt?Math.round((new Date(dt+'T00:00')-new Date(iso+'T00:00'))/864e5):99;$('tsoon').hidden=!(dt&&days<7);
+  const miss=[];if(!st.ev)miss.push('le type d’événement');if(!dt||days<0)miss.push('la date');if(!g)miss.push('le nombre d’invités');if(!pl)miss.push('le lieu');if(!nm)miss.push('votre nom');
+  const wa=$('twa');
+  if(miss.length){wa.classList.add('off');wa.href='#traiteur';$('thint').textContent='Il manque : '+miss.join(', ')+'.';$('thint').style.display='block';return}
+  wa.classList.remove('off');$('thint').style.display='none';
+  const dd=new Date(dt+'T00:00').toLocaleDateString('fr-CA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const plats=st.any||!st.pl.size?'À conseiller':[...st.pl].sort((a,b)=>a-b).map(i=>D[i][0]).join(', ');
+  wa.href=waL(['Bonjour Les Délices de SADIYA, je souhaite un devis traiteur.','',`🎉 Événement : ${st.ev}`,`📅 Date : ${dd}`,`👥 Invités : ${g}`,`📍 Lieu : ${pl}`,st.sv?`🛵 Service : ${st.sv}`:'',`🍽️ Plats : ${plats}`,`💰 Estimation indicative : ≈ ${fmt(est)}`,`👤 Nom : ${nm}`,note?`📝 Remarques : ${note}`:''].filter((l,i)=>l!==''||i===1).join('\n'));
+ }
+ up();
+})();
 
 
 function heroDraw(){const p=cl(scrollY/innerHeight,0,1),t=performance.now()/700,mob=innerWidth<700;
