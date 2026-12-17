@@ -88,7 +88,7 @@ addEventListener('scroll',heroDraw,{passive:true});addEventListener('resize',her
 function add(i,d){qty[i]=Math.max(0,qty[i]+d);ui();const p=$('cartpill');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump')}
 function ui(){document.querySelectorAll('.q span').forEach((s,i)=>s.textContent=qty[i]);if(cur>=0)$('add').textContent=qty[cur]?`✓ ${qty[cur]} au panier · +1`:'+ Ajouter au panier';
  let tot=0,n=0,h='',msg='';D.forEach((d,i)=>{if(qty[i]){const l=qty[i]*d[2];tot+=l;n+=qty[i];h+=`<div class="ln"><span>${qty[i]} × ${d[0]}</span><span>${fmt(l)}</span></div>`;msg+=`- ${qty[i]} × ${d[0]} (${fmt(l)})\n`}});
- $('lines').innerHTML=h||'<div class="ln"><span>Panier vide</span></div>';$('total').textContent=fmt(tot);$('cartpill').textContent=n?`Panier · ${n} · ${fmt(tot)}`:'Panier';
+ $('lines').innerHTML=h||'<div class="ln"><span>Panier vide</span></div>';$('total').textContent=fmt(tot);$('cartpill').textContent=n?`Panier · ${n} · ${fmt(tot)}`:'Panier';$('fcart').hidden=!n;$('fcn').textContent=n;
  const wa=$('wa');if(!n){wa.classList.add('off');wa.href='#commande';$('hint').style.display='block';return}
  $('hint').style.display='none';wa.classList.remove('off');
  wa.href='https://wa.me/'+PH+'?text='+encodeURIComponent(`Bonjour Les Délices de SADIYA, je souhaite commander :\n${msg}Total : ${fmt(tot)}\nNom : ${$('nm').value}\nMode : ${$('md').value}\nAdresse : ${$('ad').value}\nRemarques : ${$('nt').value}`)}
@@ -111,5 +111,5 @@ if(false){document.body.classList.add('hc');const c1=$('cur'),c2=$('cur2');let x
  addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;c1.style.transform=`translate(${x}px,${y}px)`;const el=e.target.closest&&e.target.closest('a,button,select,input,textarea,.pl,.mc .ff,.dts i');c2.classList.toggle('big',!!el);c2.textContent=e.target.closest&&e.target.closest('.pl')?'‹ ›':''});
  (function l(){rx+=(x-rx)*.18;ry+=(y-ry)*.18;c2.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(l)})()}
 const dr=$('drawer'),ov=$('ov');function openD(o){dr.classList.toggle('on',o);ov.classList.toggle('on',o);document.body.style.overflow=o?'hidden':''}
-$('cartpill').addEventListener('click',e=>{e.preventDefault();openD(true)});$('open2').addEventListener('click',e=>{e.preventDefault();openD(true)});$('cx').onclick=()=>openD(false);ov.onclick=()=>openD(false);addEventListener('keydown',e=>{if(e.key==='Escape')openD(false)});
+$('cartpill').addEventListener('click',e=>{e.preventDefault();openD(true)});$('fcart').onclick=()=>openD(true);$('open2').addEventListener('click',e=>{e.preventDefault();openD(true)});$('cx').onclick=()=>openD(false);ov.onclick=()=>openD(false);addEventListener('keydown',e=>{if(e.key==='Escape')openD(false)});
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)(function hl(){requestAnimationFrame(hl);if(scrollY<innerHeight)heroDraw()})();
