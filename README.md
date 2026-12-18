@@ -27,3 +27,11 @@ Pensez à remplacer le numéro WhatsApp par celui du restaurant dans `js/menu.js
 - Section `#traiteur` : demande de devis (événement, date, invités, lieu, service, plats, remarques).
 - Elle envoie un message déjà rédigé sur WhatsApp (numéro `PH` dans `js/menu.js`) avec une estimation indicative = invités × prix moyen des plats choisis.
 - Accès : bouton « Traiteur événementiel » de la première page, lien sous la commande et pied de page.
+
+## Version premium
+- Hero 3D : l'assiette suit la souris (et le gyroscope du téléphone), les photos tournent en profondeur autour du plat.
+- Cartes de commande : inclinaison 3D et reflet lumineux au survol (souris).
+- Panier : animation du plat qui « vole » vers le panier, boutons + / − dans le panier, « Vider le panier », mémorisé sur l'appareil (nom, adresse, quantités).
+- Application installable (PWA) : `manifest.webmanifest`, `sw.js` et icônes dans `assets/`. Le site fonctionne hors connexion une fois visité. Nécessite HTTPS une fois en ligne.
+- Référencement : description, données structurées (menu et prix, générées depuis `js/menu.js`). Une fois le site en ligne, vous pouvez ajouter une image de partage (`og:image`) avec son adresse complète.
+- Pied de page complet, bouton Partager (si le téléphone le permet), accessibilité (lien d'accès rapide, panier au clavier).

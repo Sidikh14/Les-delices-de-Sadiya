@@ -6,7 +6,7 @@ let MX=0,MY=0,SX=0,SY=0,ang=0,target=0,vel=0,drag=false,moved=0,lastX=0,cur=-1,v
 // Hero floaters
 const EM=['🐟','🥕','🍅','🧅','🍋','🌶️','🥜','🍗','🦐','🍚','🌿','🧄'],hero=$('hero');
 // Hero : assiette principale, photos en orbite, bulle de prix, vapeur, liens WhatsApp
-const stg=$('stage'),fls=[];
+const stg=$('stage'),fls=[];let HX=0,HY=0,hx=0,hy=0;
 document.querySelector('.bigp').style.backgroundImage=`url(${D[0][3]})`;
 D.slice(1).forEach(d=>{const f=document.createElement('div');f.className='fl';f.style.backgroundImage=`url(${d[3]})`;stg.appendChild(f);fls.push(f)});
 $('minp').textContent=fmt(Math.min(...D.map(d=>d[2])));
@@ -52,8 +52,10 @@ $('hwa').href=waL('Bonjour Les Délices de SADIYA, je souhaite passer une comman
 function heroDraw(){const p=cl(scrollY/innerHeight,0,1),t=performance.now()/700,mob=innerWidth<700;
  $('hdr').classList.toggle('sc',scrollY>24);$('cue').style.opacity=cl(.6-p*2.4,0,.6);if(document.body.classList.contains('ready'))$('iw').querySelector('h1').classList.toggle('in',scrollY<innerHeight*.8);
  const iw=$('iw');iw.style.opacity=1-cl((p-.3)/.5,0,1);iw.style.transform=TX+`translateY(${-p*60}px) scale(${1+p*.25})`;
-  const SW=stg.offsetWidth;fls.forEach((f,i)=>{const a=i/fls.length*6.283+t*.05,k=(.75+.04*Math.sin(i*2.7))*(1+p*1.3);
-  f.style.transform=TX+`translate(${Math.cos(a)*SW*k}px,${Math.sin(a)*SW*k+Math.sin(t*1.4+i*1.7)*6}px) rotate(${p*160*(i%2?1:-1)}deg)`});
+  hx+=(HX-hx)*.08;hy+=(HY-hy)*.08;const fd=1-cl(p*2,0,1);
+  stg.style.setProperty('--ry',((hx+Math.sin(t*.55)*.3)*13*fd).toFixed(2)+'deg');stg.style.setProperty('--rx',(-(hy+Math.cos(t*.45)*.22)*9*fd).toFixed(2)+'deg');
+  const SW=stg.offsetWidth;fls.forEach((f,i)=>{const a=i/fls.length*6.283+t*.05,k=(.75+.04*Math.sin(i*2.7))*(1+p*1.3),sn=Math.sin(a);
+  f.style.transform=TX+`translate3d(${Math.cos(a)*SW*k}px,${sn*SW*k*.8+Math.sin(t*1.4+i*1.7)*6}px,${sn*SW*k*.85}px) rotate(${p*160*(i%2?1:-1)}deg)`});
  const r=$('plats').getBoundingClientRect();tilt=lp(32,6,E(1-r.top/innerHeight))}
 // Wheel
 const wheel=$('wheel'),scn=$('scn'),pls=[];
@@ -81,24 +83,31 @@ function compose(i){const fx=$('fx');fx.innerHTML='';const n=D[i][4].length,r=Ma
  D[i][4].forEach((c,j)=>{const e=document.createElement('div');e.className='fy';e.textContent=c[0];fx.appendChild(e);const a=j*6.283/n+Math.random()*.6,s=(j%2?1:-1);
   e.animate([{transform:`translate(-50%,-50%) translate(${Math.cos(a)*r}px,${Math.sin(a)*r*.6-90}px) rotate(${s*300}deg) scale(1.7)`,opacity:0},{opacity:1,offset:.2},{transform:'translate(-50%,-50%) rotate(0) scale(.9)',opacity:1,offset:.82},{transform:'translate(-50%,-30%) scale(.2)',opacity:0}],{duration:1000,delay:j*110,easing:'cubic-bezier(.3,.6,.3,1)',fill:'both'})});
  const b=document.createElement('div');b.className='bs';fx.appendChild(b);b.animate([{transform:'scale(.3)',opacity:.9},{transform:'scale(1.5)',opacity:0}],{duration:650,delay:900,fill:'both'})}
-$('add').onclick=()=>add(cur,1);
+$('add').onclick=()=>add(cur,1,pls[cur]);
 new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)cur=-1},{threshold:.35}).observe($('plats'));
 addEventListener('scroll',heroDraw,{passive:true});addEventListener('resize',heroDraw);
 // Orders
-function add(i,d){qty[i]=Math.max(0,qty[i]+d);ui();const p=$('cartpill');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump')}
-function ui(){document.querySelectorAll('.q span').forEach((s,i)=>s.textContent=qty[i]);if(cur>=0)$('add').textContent=qty[cur]?`✓ ${qty[cur]} au panier · +1`:'+ Ajouter au panier';
- let tot=0,n=0,h='',msg='';D.forEach((d,i)=>{if(qty[i]){const l=qty[i]*d[2];tot+=l;n+=qty[i];h+=`<div class="ln"><span>${qty[i]} × ${d[0]}</span><span>${fmt(l)}</span></div>`;msg+=`- ${qty[i]} × ${d[0]} (${fmt(l)})\n`}});
- $('lines').innerHTML=h||'<div class="ln"><span>Panier vide</span></div>';$('total').textContent=fmt(tot);$('cartpill').textContent=n?`Panier · ${n} · ${fmt(tot)}`:'Panier';$('fcart').hidden=!n;$('fcn').textContent=n;
+function fly(src,img){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const to=$('fcart').hidden?$('cartpill'):$('fcart'),a=src.getBoundingClientRect(),b=to.getBoundingClientRect();if(!a.width||!b.width)return;
+ const e=document.createElement('div');e.className='fly';e.style.left=a.left+a.width/2-28+'px';e.style.top=a.top+a.height/2-28+'px';e.style.backgroundImage=`url(${img})`;document.body.appendChild(e);
+ const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
+ e.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx*.55}px,${dy*.55-70}px) scale(.85)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.25)`,opacity:.3}],{duration:780,easing:'cubic-bezier(.5,0,.3,1)'}).onfinish=()=>{e.remove();to.classList.remove('bump');void to.offsetWidth;to.classList.add('bump')}}
+function add(i,d,src){const o=qty[i];qty[i]=Math.max(0,Math.min(99,qty[i]+d));ui();if(d>0&&qty[i]!==o){navigator.vibrate&&navigator.vibrate(10);if(src)fly(src,D[i][3])}}
+function ui(){try{localStorage.setItem('sadiya-cart',JSON.stringify({q:qty,f:['nm','md','ad','nt'].map(k=>$(k).value)}))}catch(e){}
+ document.querySelectorAll('.q span').forEach((s,i)=>s.textContent=qty[i]);if(cur>=0)$('add').textContent=qty[cur]?`✓ ${qty[cur]} au panier · +1`:'+ Ajouter au panier';
+ let tot=0,n=0,h='',msg='';D.forEach((d,i)=>{if(qty[i]){const l=qty[i]*d[2];tot+=l;n+=qty[i];h+=`<div class="ln"><span class="lt">${d[0]}</span><span class="lq"><button type="button" data-i="${i}" data-d="-1" aria-label="Retirer un ${d[0]}">−</button><b>${qty[i]}</b><button type="button" data-i="${i}" data-d="1" aria-label="Ajouter un ${d[0]}">+</button></span><span class="lp">${fmt(l)}</span></div>`;msg+=`- ${qty[i]} × ${d[0]} (${fmt(l)})\n`}});
+ $('lines').innerHTML=h||'<div class="ln"><span>Panier vide</span></div>';$('total').textContent=fmt(tot);$('cartpill').textContent=n?`Panier · ${n} · ${fmt(tot)}`:'Panier';$('fcart').hidden=!n;$('fcn').textContent=n;$('fcart').setAttribute('aria-label',`Ouvrir mon panier (${n} plat${n>1?'s':''})`);$('clr').hidden=!n;
  const wa=$('wa');if(!n){wa.classList.add('off');wa.href='#commande';$('hint').style.display='block';return}
  $('hint').style.display='none';wa.classList.remove('off');
  wa.href='https://wa.me/'+PH+'?text='+encodeURIComponent(`Bonjour Les Délices de SADIYA, je souhaite commander :\n${msg}Total : ${fmt(tot)}\nNom : ${$('nm').value}\nMode : ${$('md').value}\nAdresse : ${$('ad').value}\nRemarques : ${$('nt').value}`)}
-$('menu').innerHTML=D.map((d,i)=>`<div class="mc"><div class="fi"><div class="ff"><img src="${d[3]}" alt="${d[0]}"><div class="b"><h3>${d[0]}</h3><small>${d[1]}</small><div class="pr" style="font-size:19px">${fmt(d[2])}</div><div class="q"><button data-d="-1" data-i="${i}">−</button><span>0</span><button data-d="1" data-i="${i}">+</button></div><button class="fl3">Ingrédients ↻</button></div></div><div class="fb"><h3 style="margin:0">${d[0]}</h3><ul>${d[4].map(c=>`<li><b>${c[0]}</b>${c[1]}</li>`).join('')}</ul><button class="fl3">↻ Retour</button></div></div></div>`).join('');
-document.querySelectorAll('.q button').forEach(b=>b.onclick=()=>add(+b.dataset.i,+b.dataset.d));
+$('menu').innerHTML=D.map((d,i)=>`<div class="mc"><div class="fi"><div class="ff"><img src="${d[3]}" alt="${d[0]}" loading="lazy" decoding="async"><div class="b"><h3>${d[0]}</h3><small>${d[1]}</small><div class="pr" style="font-size:19px">${fmt(d[2])}</div><div class="q"><button data-d="-1" data-i="${i}">−</button><span>0</span><button data-d="1" data-i="${i}">+</button></div><button class="fl3">Ingrédients ↻</button></div></div><div class="fb"><h3 style="margin:0">${d[0]}</h3><ul>${d[4].map(c=>`<li><b>${c[0]}</b>${c[1]}</li>`).join('')}</ul><button class="fl3">↻ Retour</button></div></div></div>`).join('');
+document.querySelectorAll('.q button').forEach(b=>b.onclick=()=>add(+b.dataset.i,+b.dataset.d,b.closest('.mc').querySelector('img')));
+$('lines').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=b.dataset.i,d=b.dataset.d;add(+i,+d);const nb=$('lines').querySelector(`button[data-i="${i}"][data-d="${d}"]`);if(nb)nb.focus()});$('clr').onclick=()=>{qty.fill(0);ui()};
+try{const sv=JSON.parse(localStorage.getItem('sadiya-cart')||'null');if(sv){(sv.q||[]).forEach((v,i)=>{if(i<qty.length)qty[i]=Math.max(0,Math.min(99,v|0))});['nm','md','ad','nt'].forEach((k,i)=>{const v=(sv.f||[])[i];if(typeof v==='string'&&(k!=='md'||[...$('md').options].some(o=>o.value===v)))$(k).value=v})}}catch(e){}
 ['nm','md','ad','nt'].forEach(id=>$(id).addEventListener('input',ui));ui();heroDraw();frame();
 function splitW(el){let k=0;(function w(n){[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.append(' ');return}const sp=document.createElement('span');sp.className='wd';sp.style.setProperty('--i',k++);sp.textContent=t;f.append(sp)});c.replaceWith(f)}else if(c.nodeType===1&&c.tagName!=='BR')w(c)})})(el)}
 splitW($('iw').querySelector('h1'));document.querySelectorAll('.rv').forEach(splitW);
 const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.15});
-document.querySelectorAll('.rv').forEach(e=>io.observe(e));document.querySelectorAll('.mc').forEach((c,i)=>{c.style.transitionDelay=(i%4)*90+'ms';io.observe(c)});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));document.querySelectorAll('.mc').forEach((c,i)=>{c.style.setProperty('--dl',(i%4)*90+'ms');io.observe(c)});
 document.querySelectorAll('.fl3').forEach(b=>b.onclick=()=>b.closest('.mc').classList.toggle('flip'));
 $('ld').querySelector('img').src=$('hl').src;
 setTimeout(()=>{$('ld').classList.add('out');document.body.classList.add('ready');$('iw').querySelector('h1').classList.add('in')},1500);setTimeout(()=>$('ld').remove(),2600);
@@ -110,6 +119,28 @@ document.querySelectorAll('.btn,.pill,.arr').forEach(b=>{b.addEventListener('poi
 if(false){document.body.classList.add('hc');const c1=$('cur'),c2=$('cur2');let x=-50,y=-50,rx=-50,ry=-50;
  addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;c1.style.transform=`translate(${x}px,${y}px)`;const el=e.target.closest&&e.target.closest('a,button,select,input,textarea,.pl,.mc .ff,.dts i');c2.classList.toggle('big',!!el);c2.textContent=e.target.closest&&e.target.closest('.pl')?'‹ ›':''});
  (function l(){rx+=(x-rx)*.18;ry+=(y-ry)*.18;c2.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(l)})()}
-const dr=$('drawer'),ov=$('ov');function openD(o){dr.classList.toggle('on',o);ov.classList.toggle('on',o);document.body.style.overflow=o?'hidden':''}
+const dr=$('drawer'),ov=$('ov');let lastF=null;dr.inert=true;function openD(o){if(o)lastF=document.activeElement;dr.classList.toggle('on',o);ov.classList.toggle('on',o);dr.inert=!o;document.body.style.overflow=o?'hidden':'';if(o)setTimeout(()=>$('cx').focus(),60);else if(lastF&&lastF.focus){lastF.focus();lastF=null}}
 $('cartpill').addEventListener('click',e=>{e.preventDefault();openD(true)});$('fcart').onclick=()=>openD(true);$('open2').addEventListener('click',e=>{e.preventDefault();openD(true)});$('cx').onclick=()=>openD(false);ov.onclick=()=>openD(false);addEventListener('keydown',e=>{if(e.key==='Escape')openD(false)});
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)(function hl(){requestAnimationFrame(hl);if(scrollY<innerHeight)heroDraw()})();
+
+// ===== PREMIUM : 3D, effets et fonctions modernes =====
+(function(){
+ const fine=matchMedia('(hover:hover) and (pointer:fine)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ // Hero : l'assiette suit le pointeur en 3D (et le gyroscope sur téléphone), lumière douce qui suit la souris
+ addEventListener('pointermove',e=>{if(scrollY>innerHeight)return;HX=(e.clientX/innerWidth-.5)*2;HY=(e.clientY/innerHeight-.5)*2;hero.style.setProperty('--sx',e.clientX+'px');hero.style.setProperty('--sy',e.clientY+'px')},{passive:true});
+ addEventListener('deviceorientation',e=>{if(e.gamma!=null&&e.beta!=null){HX=cl(e.gamma/30,-1,1);HY=cl((e.beta-50)/30,-1,1)}});
+ // Cartes du menu : inclinaison 3D + reflet lumineux (souris uniquement)
+ if(fine&&!calm)document.querySelectorAll('.mc').forEach(c=>{
+  c.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+   c.style.setProperty('--ty',((x-.5)*12).toFixed(2)+'deg');c.style.setProperty('--tx',((.5-y)*10).toFixed(2)+'deg');c.style.setProperty('--gx',(x*100).toFixed(1)+'%');c.style.setProperty('--gy',(y*100).toFixed(1)+'%')});
+  c.addEventListener('pointerleave',()=>{c.style.setProperty('--tx','0deg');c.style.setProperty('--ty','0deg')})});
+ // Bandeau défilant : accélère quand on fait défiler la page
+ const mqa=$('mqd').getAnimations&&$('mqd').getAnimations()[0];
+ if(mqa&&!calm){let ly=scrollY,sv=0;(function m(){requestAnimationFrame(m);const y=scrollY;sv+=(Math.abs(y-ly)-sv)*.1;ly=y;mqa.playbackRate=1+Math.min(sv*.35,6)})()}
+ // Pied de page, partage, données structurées, application installable
+ $('yr').textContent=new Date().getFullYear();$('fwa').href=waL('Bonjour Les Délices de SADIYA, j’ai une question.');
+ if(navigator.share){const b=$('share');b.hidden=false;b.onclick=()=>navigator.share({title:document.title,text:'Les Délices de SADIYA — restaurant et traiteur événementiel',url:location.href}).catch(()=>{})}
+ const ld=document.createElement('script');ld.type='application/ld+json';
+ ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Restaurant',name:'Les Délices de SADIYA',description:'Restaurant et traiteur événementiel sénégalais.',servesCuisine:'Sénégalaise',hasMenu:{'@type':'Menu',hasMenuSection:{'@type':'MenuSection',name:'Plats',hasMenuItem:D.map(d=>({'@type':'MenuItem',name:d[0],description:d[1],offers:{'@type':'Offer',price:d[2].toFixed(2),priceCurrency:'CAD'}}))}}});document.head.appendChild(ld);
+ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+})();
