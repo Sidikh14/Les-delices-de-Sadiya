@@ -7,6 +7,8 @@ let MX=0,MY=0,SX=0,SY=0,ang=0,target=0,vel=0,drag=false,moved=0,lastX=0,cur=-1,v
 const EM=['🐟','🥕','🍅','🧅','🍋','🌶️','🥜','🍗','🦐','🍚','🌿','🧄'],hero=$('hero');
 // Hero : assiette principale, photos en orbite, bulle de prix, vapeur, liens WhatsApp
 const stg=$('stage'),fls=[];let HX=0,HY=0,hx=0,hy=0;
+for(let i=1;i<=9;i++){const s=document.createElement('div');s.className='slab';s.style.translate=`0 0 ${-i*2}px`;s.style.filter=`brightness(${1-i*.05})`;stg.insertBefore(s,document.querySelector('.bigp'))}
+for(let i=0;i<7;i++){const e=document.createElement('i');e.style.setProperty('--x',(-22+Math.random()*44)+'%');e.style.setProperty('--dx',(-30+Math.random()*60)+'px');e.style.setProperty('--dl',(-Math.random()*6)+'s');e.style.setProperty('--du',(4.5+Math.random()*3)+'s');$('smoke').appendChild(e)}
 document.querySelector('.bigp').style.backgroundImage=`url(${D[0][3]})`;
 D.slice(1).forEach(d=>{const f=document.createElement('div');f.className='fl';f.style.backgroundImage=`url(${d[3]})`;stg.appendChild(f);fls.push(f)});
 $('minp').textContent=fmt(Math.min(...D.map(d=>d[2])));
@@ -53,7 +55,7 @@ function heroDraw(){const p=cl(scrollY/innerHeight,0,1),t=performance.now()/700,
  $('hdr').classList.toggle('sc',scrollY>24);$('cue').style.opacity=cl(.6-p*2.4,0,.6);if(document.body.classList.contains('ready'))$('iw').querySelector('h1').classList.toggle('in',scrollY<innerHeight*.8);
  const iw=$('iw');iw.style.opacity=1-cl((p-.3)/.5,0,1);iw.style.transform=TX+`translateY(${-p*60}px) scale(${1+p*.25})`;
   hx+=(HX-hx)*.08;hy+=(HY-hy)*.08;const fd=1-cl(p*2,0,1);
-  stg.style.setProperty('--ry',((hx+Math.sin(t*.55)*.3)*13*fd).toFixed(2)+'deg');stg.style.setProperty('--rx',(-(hy+Math.cos(t*.45)*.22)*9*fd).toFixed(2)+'deg');
+  stg.style.setProperty('--ry',((hx+Math.sin(t*.55)*.3)*13*fd+p*30).toFixed(2)+'deg');stg.style.setProperty('--rx',(24+p*45-(hy+Math.cos(t*.45)*.22)*9*fd).toFixed(2)+'deg');
   const SW=stg.offsetWidth;fls.forEach((f,i)=>{const a=i/fls.length*6.283+t*.05,k=(.75+.04*Math.sin(i*2.7))*(1+p*1.3),sn=Math.sin(a);
   f.style.transform=TX+`translate3d(${Math.cos(a)*SW*k}px,${sn*SW*k*.8+Math.sin(t*1.4+i*1.7)*6}px,${sn*SW*k*.85}px) rotate(${p*160*(i%2?1:-1)}deg)`});
  const r=$('plats').getBoundingClientRect();tilt=lp(32,6,E(1-r.top/innerHeight))}
@@ -144,3 +146,12 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)(function hl(){request
  ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Restaurant',name:'Les Délices de SADIYA',description:'Restaurant et traiteur événementiel sénégalais.',servesCuisine:'Sénégalaise',hasMenu:{'@type':'Menu',hasMenuSection:{'@type':'MenuSection',name:'Plats',hasMenuItem:D.map(d=>({'@type':'MenuItem',name:d[0],description:d[1],offers:{'@type':'Offer',price:d[2].toFixed(2),priceCurrency:'CAD'}}))}}});document.head.appendChild(ld);
  if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
+
+// ===== Étincelles dorées (canvas) =====
+(function(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cv=$('spark'),x=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2);let W=0,H=0;
+ const rs=()=>{W=cv.width=hero.clientWidth*dpr;H=cv.height=hero.clientHeight*dpr};rs();addEventListener('resize',rs);
+ const ps=Array.from({length:innerWidth<700?34:70},()=>({x:Math.random(),y:Math.random(),z:Math.random(),s:Math.random()*.5+.15,ph:Math.random()*6.28}));
+ (function f(){requestAnimationFrame(f);if(scrollY>innerHeight)return;x.clearRect(0,0,W,H);const t=performance.now()/1500;
+  ps.forEach(p=>{p.y-=p.s*.0008*(1+p.z);p.x+=Math.sin(t+p.ph)*.0004;if(p.y<-.05){p.y=1.05;p.x=Math.random()}
+   const r=(1+p.z*3.2)*dpr,px=p.x*W-hx*26*p.z*dpr,py=p.y*H,g=x.createRadialGradient(px,py,0,px,py,r*3);
+   g.addColorStop(0,`rgba(255,205,120,${.3+p.z*.55})`);g.addColorStop(1,'rgba(255,150,50,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r*3,0,6.283);x.fill()})})()})();

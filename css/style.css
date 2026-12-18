@@ -298,3 +298,52 @@ html{scrollbar-color:var(--r) var(--c)}
 @media(prefers-reduced-motion:reduce){.stage{transform:none!important}.btn::after{display:none}.fly{display:none}}
 [hidden]{display:none!important}
 #plats{--ov:402px}
+
+/* ===================== VERSION CINÉMA : décor sombre, réaliste, 3D ===================== */
+/* --- Hero --- */
+section.hero{background:radial-gradient(560px circle at var(--sx,74%) var(--sy,45%),#ffb15a30,transparent 70%),radial-gradient(ellipse 58% 68% at 74% 48%,#74381a 0,#391b0b 42%,#170c07 78%,#0e0705 100%);color:#f6ede1}
+.hero .blobs{display:none}
+.spark{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;mix-blend-mode:screen}
+.iw h1{color:#fff8ef}.iw h1 b,.iw h1 b .wd{color:#f3b45f}
+.iw p.serif{color:#e8d9c5}
+.btn.ghost{background:#ffffff1a;color:#fff;border:1px solid #ffffff55;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.bdg span{background:#ffffff14;border-color:#ffffff33;color:#f3e7d6}
+.bdg a{background:#f3b45f;border-color:#f3b45f;color:#2a1509}.bdg a:hover,.bdg a:focus-visible{background:#fff;color:var(--r)}
+.cue{color:#f3e7d6}.cue i{border-color:#f3b45f}.cue i::after{background:#f3b45f}
+header img{height:44px;padding:6px 12px;background:var(--c);border-radius:16px;box-shadow:0 10px 28px #0007}
+.hero .pat{opacity:.45}
+/* Plateau en bois + assiette avec épaisseur + fumée */
+.stage .board{position:absolute;left:50%;top:50%;width:calc(var(--S)*1.6);height:calc(var(--S)*1.6);margin:calc(var(--S)*-.8) 0 0 calc(var(--S)*-.8);border-radius:50%;translate:0 0 -55px;
+ background:repeating-linear-gradient(94deg,#00000012 0 2px,#ffffff09 2px 6px),radial-gradient(circle at 36% 30%,#9a5f35 0,#6a3a1b 46%,#2e1608 100%);box-shadow:0 60px 100px #000d,inset 0 0 0 7px #2a1408,inset 0 0 50px #000b}
+.stage .ring{border-color:#f3b45f55}.stage .ring.r2{border-color:#f3b45fa8}
+.stage .slab{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff,#e4dccf)}
+.stage .bigp{box-shadow:0 22px 40px #000c,0 0 0 2px #fff}
+.stage .fl{border-color:#fff3e0;box-shadow:0 18px 34px #000b}
+.stage .steam{display:none}
+.smoke{position:absolute;inset:0;translate:0 0 100px;pointer-events:none}
+.smoke i{position:absolute;left:calc(50% + var(--x));bottom:46%;width:calc(var(--S)*.36);height:calc(var(--S)*.36);margin-left:calc(var(--S)*-.18);border-radius:50%;background:radial-gradient(circle,#ffffffa6,#fff0 70%);filter:blur(12px);opacity:0;animation:smk var(--du) ease-out infinite var(--dl)}
+@keyframes smk{0%{transform:translate(0,0) scale(.5);opacity:0}22%{opacity:.5}100%{transform:translate(var(--dx),calc(var(--S)*-.95)) scale(1.7);opacity:0}}
+/* Entrée 3D de l'assiette */
+@keyframes enter3d{from{opacity:0;transform:perspective(1200px) rotateX(78deg) rotateY(-40deg) translateZ(-500px) scale(.5)}}
+.ready .stage{animation:enter3d 1.9s .3s cubic-bezier(.2,.8,.2,1) both}
+
+/* --- Section plats : salle sombre, projecteur, reflet au sol --- */
+#plats{background:radial-gradient(ellipse 70% 52% at 50% 36%,#5a2a14 0,#2a1309 46%,#100806 100%);color:#f6ede1}
+#plats .blobs{display:none}
+#plats h2.t .wd{color:#fff8ef}#plats h2.t .acc .wd,#plats h2.t span{color:#f3b45f}
+#plats .hint,#plats .lk,#plats .cnt,#plats .pr{color:#f3b45f}
+#plats .info{background:#ffffff12;border:1px solid #ffffff2b;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 30px 60px #000a}
+#plats .info h2{color:#fff8ef}#plats .info p{color:#e5d6c3;opacity:1}
+#plats .dts i{background:#ffffff40}#plats .dts i.on{background:var(--r)}
+#plats .arr{background:#ffffff22;color:#fff;border:1px solid #ffffff45}
+#plats .orb{border-color:#f3b45f66}
+.pl{-webkit-box-reflect:below 4px linear-gradient(to bottom,#ffffff40 0,transparent 42%)}
+
+/* --- Cartes de commande : entrée 3D en bascule --- */
+.menu{perspective:1400px}
+.mc{rotate:1 0 0 40deg;translate:0 50px;transform-origin:50% 100%;transition:opacity .9s var(--dl,0ms),translate .9s var(--dl,0ms),rotate 1s var(--dl,0ms) cubic-bezier(.2,.8,.2,1),transform .25s ease-out}
+.mc.in{rotate:1 0 0 0deg;translate:0 0}
+@media(prefers-reduced-motion:reduce){.mc{rotate:none}.smoke{display:none}.ready .stage{animation:none}}
+
+#plats .cp{color:var(--k)}
+header img{height:52px;padding:7px 14px}
